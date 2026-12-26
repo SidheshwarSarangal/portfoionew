@@ -11,18 +11,17 @@ interface SidebarSymbol {
   id: string;
   gapBefore?: number;
   level?: number;
-  disabled?: boolean;
 }
 
 const SIDEBAR_SYMBOLS: SidebarSymbol[] = [
   { label: "Intro", id: "hero" },
   { label: "Selected work", id: "work", gapBefore: 14 },
   { label: "About", id: "about", gapBefore: 18 },
-  { label: "Capabilities", id: "chapter-what-i-do", level: 1, disabled: true },
-  { label: "Tech stack", id: "chapter-tech-stack", level: 1, disabled: true },
+  { label: "Capabilities", id: "chapter-what-i-do", level: 1 },
+  { label: "Tech stack", id: "chapter-tech-stack", level: 1 },
   { label: "Experience", id: "experience", gapBefore: 18 },
-  { label: "Achievements", id: "chapter-awards", level: 1, disabled: true },
-  { label: "Words matter", id: "chapter-testimonials", level: 1, disabled: true },
+  { label: "Achievements", id: "chapter-awards", level: 1 },
+  { label: "Words matter", id: "chapter-testimonials", level: 1 },
   { label: "Writing", id: "writings", gapBefore: 18 },
   { label: "Contact", id: "contact" },
 ];
@@ -37,7 +36,7 @@ export default function RightSidebar({ activeSection, onSymbolClick, variant = "
       ? "experience"
       : activeSection;
 
-  const activeIndex = SIDEBAR_SYMBOLS.findIndex((symbol) => symbol.id === resolvedActiveSection && !symbol.disabled);
+  const activeIndex = SIDEBAR_SYMBOLS.findIndex((symbol) => symbol.id === resolvedActiveSection);
   const activeTop = activeIndex === -1
     ? 0
     : SIDEBAR_SYMBOLS.slice(0, activeIndex).reduce((top, item) => top + getItemHeight(item) + (item.gapBefore ?? 0), 0)
@@ -81,7 +80,7 @@ export default function RightSidebar({ activeSection, onSymbolClick, variant = "
 
           <ul className="text-left">
             {SIDEBAR_SYMBOLS.map((item, index) => {
-              const isSelected = !item.disabled && resolvedActiveSection === item.id;
+              const isSelected = resolvedActiveSection === item.id;
               const itemHeight = getItemHeight(item);
               const isNested = Boolean(item.level);
               return (
@@ -95,15 +94,10 @@ export default function RightSidebar({ activeSection, onSymbolClick, variant = "
                 >
                   <button
                     type="button"
-                    disabled={item.disabled}
                     onClick={() => onSymbolClick(item.id)}
                     className={`w-full text-left font-sidebar rounded-lg transition-all duration-150 overflow-hidden text-ellipsis whitespace-nowrap block ${
                       isNested ? "py-2 pl-9 pr-2 text-[15px]" : "py-2.5 pl-5 pr-2 text-base"
-                    } ${
-                      item.disabled
-                        ? "cursor-default"
-                        : "cursor-pointer hover:bg-white/5"
-                    } ${
+                    } cursor-pointer hover:bg-white/5 ${
                       isSelected ? "bg-[#fbbc04]/10" : ""
                     }`}
                   >

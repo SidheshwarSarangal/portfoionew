@@ -39,6 +39,11 @@ const sectionRailAccents: Record<string, { primary: string; secondary: string }>
   contact: { primary: "#4285f4", secondary: "#a855f7" },
 };
 
+const railColors = (sectionId: string): [string, string] => {
+  const { primary, secondary } = sectionRailAccents[sectionId];
+  return [primary, secondary];
+};
+
 export default function App() {
   const { projects, articles, personalBio, socialLinks } = usePortfolioContent();
   const reduceMotion = useReducedMotion();
@@ -213,31 +218,31 @@ export default function App() {
   const showSocialView = useCallback(() => handleViewChange("social"), [handleViewChange]);
   const infoViewContent = useMemo(() => (
     <>
-      <ScrollScene containerRef={infoSlideScrollerRef}>
-        <Hero />
+      <ScrollScene>
+        <Hero onNavigate={handleScrollToSection} />
       </ScrollScene>
-      <SectionTransition from="Intro" to="Projects" containerRef={infoSlideScrollerRef} />
-      <ScrollScene containerRef={infoSlideScrollerRef}>
+      <SectionTransition colors={railColors("work")} containerRef={infoSlideScrollerRef} />
+      <ScrollScene>
         <ProjectsGrid onProjectClick={openProject} onViewAll={showProjectsView} />
       </ScrollScene>
-      <SectionTransition from="Projects" to="About" containerRef={infoSlideScrollerRef} />
-      <ScrollScene containerRef={infoSlideScrollerRef}>
-        <JourneyTimeline section="about" containerRef={infoSlideScrollerRef} />
+      <SectionTransition colors={railColors("about")} containerRef={infoSlideScrollerRef} />
+      <ScrollScene>
+        <JourneyTimeline section="about" />
       </ScrollScene>
-      <SectionTransition from="About" to="Experience" containerRef={infoSlideScrollerRef} />
-      <ScrollScene containerRef={infoSlideScrollerRef}>
+      <SectionTransition colors={railColors("experience")} containerRef={infoSlideScrollerRef} />
+      <ScrollScene>
         <JourneyTimeline section="experience" />
       </ScrollScene>
-      <SectionTransition from="Experience" to="Writing" containerRef={infoSlideScrollerRef} />
-      <ScrollScene containerRef={infoSlideScrollerRef}>
+      <SectionTransition colors={railColors("writings")} containerRef={infoSlideScrollerRef} />
+      <ScrollScene>
         <WritingList onArticleClick={openArticle} onViewAll={showSocialView} />
       </ScrollScene>
-      <SectionTransition from="Writing" to="Contact" containerRef={infoSlideScrollerRef} />
-      <ScrollScene containerRef={infoSlideScrollerRef}>
+      <SectionTransition colors={railColors("contact")} containerRef={infoSlideScrollerRef} />
+      <ScrollScene>
         <ContactSection />
       </ScrollScene>
     </>
-  ), [openArticle, openProject, showProjectsView, showSocialView]);
+  ), [handleScrollToSection, openArticle, openProject, showProjectsView, showSocialView]);
 
   useEffect(() => () => {
     if (scrollIdleTimerRef.current !== null) {

@@ -36,7 +36,7 @@ function Header({ activeView, onViewChange, isSidebarOpen, onSidebarToggle }: He
         key={tab.id}
         type="button"
         onClick={() => onViewChange(tab.id)}
-        className={`${compact ? "gap-1 px-1 text-[11px] sm:gap-1.5 sm:px-2 sm:text-sm" : "min-w-36 px-7 text-sm gap-3"} h-full min-w-0 border-r border-white/10 flex items-center justify-center font-mono cursor-pointer relative transition-all duration-150 ${
+        className={`${compact ? "flex-col gap-1 px-1 text-[11px] sm:flex-row sm:gap-1.5 sm:px-2 sm:text-sm" : "min-w-36 px-7 text-sm gap-3"} h-full min-w-0 border-r border-white/10 flex items-center justify-center font-mono cursor-pointer relative transition-all duration-150 ${
           isSelected ? "bg-[#fbbc04]/20 text-white font-semibold" : "text-white/80 hover:text-[#fbbc04] hover:bg-white/5"
         }`}
       >
@@ -49,7 +49,7 @@ function Header({ activeView, onViewChange, isSidebarOpen, onSidebarToggle }: He
         )}
 
         {tab.icon}
-        <span className={`tracking-tight ${compact ? "compact-tab-label" : ""}`}>{tab.label}</span>
+        <span className="tracking-tight">{tab.label}</span>
 
         {"badge" in tab && tab.badge !== undefined && !compact && (
           <span className="font-mono text-xs bg-white/10 text-white/80 px-1.5 py-0.5 rounded border border-white/10 font-semibold">

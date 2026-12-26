@@ -1,6 +1,5 @@
 import { motion, useInView } from "motion/react";
 import { memo, useRef, useState } from "react";
-import type { RefObject } from "react";
 import {
   Boxes,
   Bug,
@@ -19,14 +18,13 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePortfolioContent } from "../content";
-import { responsiveImage } from "../lib/assets";
+import SectionHeading, { sectionShell } from "./SectionHeading";
+import { resolveAssetUrl, responsiveImage } from "../lib/assets";
 
 interface JourneyTimelineProps {
   section?: "about" | "experience" | "all";
-  containerRef?: RefObject<HTMLDivElement | null>;
 }
 
-const DEVICON_ROOT = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons";
 const LINKEDIN_RECOMMENDATIONS_URL = "https://www.linkedin.com/in/sidheshwar-sarangal-0b31482b8/";
 
 const TOOL_SYMBOLS: Array<{
@@ -35,52 +33,52 @@ const TOOL_SYMBOLS: Array<{
   glyph?: LucideIcon;
   color: string;
 }> = [
-  { name: "Java", icon: `${DEVICON_ROOT}/java/java-original.svg`, color: "#f89820" },
-  { name: "Python", icon: `${DEVICON_ROOT}/python/python-original.svg`, color: "#3776ab" },
-  { name: "C++", icon: `${DEVICON_ROOT}/cplusplus/cplusplus-original.svg`, color: "#659ad2" },
-  { name: "JavaScript", icon: `${DEVICON_ROOT}/javascript/javascript-original.svg`, color: "#f7df1e" },
-  { name: "TypeScript", icon: `${DEVICON_ROOT}/typescript/typescript-original.svg`, color: "#3178c6" },
-  { name: "React", icon: `${DEVICON_ROOT}/react/react-original.svg`, color: "#61dafb" },
-  { name: "Angular", icon: `${DEVICON_ROOT}/angular/angular-original.svg`, color: "#dd0031" },
-  { name: "Next.js", icon: "https://cdn.simpleicons.org/nextdotjs/ffffff", color: "#ffffff" },
-  { name: "Redux Toolkit", icon: `${DEVICON_ROOT}/redux/redux-original.svg`, color: "#764abc" },
-  { name: "Tailwind CSS", icon: `${DEVICON_ROOT}/tailwindcss/tailwindcss-original.svg`, color: "#06b6d4" },
-  { name: "Vite", icon: `${DEVICON_ROOT}/vitejs/vitejs-original.svg`, color: "#646cff" },
-  { name: "Electron", icon: `${DEVICON_ROOT}/electron/electron-original.svg`, color: "#9feaf9" },
+  { name: "Java", icon: "/images/tech/java.svg", color: "#f89820" },
+  { name: "Python", icon: "/images/tech/python.svg", color: "#3776ab" },
+  { name: "C++", icon: "/images/tech/cpp.svg", color: "#659ad2" },
+  { name: "JavaScript", icon: "/images/tech/javascript.svg", color: "#f7df1e" },
+  { name: "TypeScript", icon: "/images/tech/typescript.svg", color: "#3178c6" },
+  { name: "React", icon: "/images/tech/react.svg", color: "#61dafb" },
+  { name: "Angular", icon: "/images/tech/angular.svg", color: "#dd0031" },
+  { name: "Next.js", icon: "/images/tech/next-js.svg", color: "#ffffff" },
+  { name: "Redux Toolkit", icon: "/images/tech/redux-toolkit.svg", color: "#764abc" },
+  { name: "Tailwind CSS", icon: "/images/tech/tailwind-css.svg", color: "#06b6d4" },
+  { name: "Vite", icon: "/images/tech/vite.svg", color: "#646cff" },
+  { name: "Electron", icon: "/images/tech/electron.svg", color: "#9feaf9" },
   { name: "Canvas", glyph: Paintbrush, color: "#f7df1e" },
-  { name: "Chrome Extensions", icon: `${DEVICON_ROOT}/chrome/chrome-original.svg`, color: "#4285f4" },
-  { name: "Node.js", icon: `${DEVICON_ROOT}/nodejs/nodejs-original.svg`, color: "#5fa04e" },
-  { name: "Express", icon: "https://cdn.simpleicons.org/express/ffffff", color: "#ffffff" },
-  { name: "FastAPI", icon: `${DEVICON_ROOT}/fastapi/fastapi-original.svg`, color: "#009688" },
-  { name: "Spring Boot", icon: `${DEVICON_ROOT}/spring/spring-original.svg`, color: "#6db33f" },
+  { name: "Chrome Extensions", icon: "/images/tech/chrome-extensions.svg", color: "#4285f4" },
+  { name: "Node.js", icon: "/images/tech/node-js.svg", color: "#5fa04e" },
+  { name: "Express", icon: "/images/tech/express.svg", color: "#ffffff" },
+  { name: "FastAPI", icon: "/images/tech/fastapi.svg", color: "#009688" },
+  { name: "Spring Boot", icon: "/images/tech/spring-boot.svg", color: "#6db33f" },
   { name: "REST APIs", glyph: Network, color: "#7aa7ff" },
-  { name: "JWT", icon: "https://cdn.simpleicons.org/jsonwebtokens/d8a0d2", color: "#d8a0d2" },
-  { name: "Passport", icon: "https://cdn.simpleicons.org/passport/34e27a", color: "#34e27a" },
+  { name: "JWT", icon: "/images/tech/jwt.svg", color: "#d8a0d2" },
+  { name: "Passport", icon: "/images/tech/passport.svg", color: "#34e27a" },
   { name: "bcrypt", glyph: KeyRound, color: "#f59e0b" },
-  { name: "Zod", icon: "https://cdn.simpleicons.org/zod/3e67b1", color: "#3e67b1" },
-  { name: "MongoDB", icon: `${DEVICON_ROOT}/mongodb/mongodb-original.svg`, color: "#47a248" },
-  { name: "Mongoose", icon: `${DEVICON_ROOT}/mongoose/mongoose-original.svg`, color: "#880000" },
-  { name: "MySQL", icon: `${DEVICON_ROOT}/mysql/mysql-original.svg`, color: "#4479a1" },
+  { name: "Zod", icon: "/images/tech/zod.svg", color: "#3e67b1" },
+  { name: "MongoDB", icon: "/images/tech/mongodb.svg", color: "#47a248" },
+  { name: "Mongoose", icon: "/images/tech/mongoose.svg", color: "#880000" },
+  { name: "MySQL", icon: "/images/tech/mysql.svg", color: "#4479a1" },
   { name: "Spring Data JPA", glyph: DatabaseZap, color: "#6db33f" },
   { name: "H2", glyph: Database, color: "#1e88e5" },
-  { name: "OpenSearch", icon: "https://cdn.simpleicons.org/opensearch/005eb8", color: "#005eb8" },
-  { name: "Apache Kafka", icon: `${DEVICON_ROOT}/apachekafka/apachekafka-original.svg`, color: "#ffffff" },
-  { name: "Socket.IO", icon: "https://cdn.simpleicons.org/socketdotio/ffffff", color: "#ffffff" },
-  { name: "Ollama", icon: "https://cdn.simpleicons.org/ollama/ffffff", color: "#ffffff" },
+  { name: "OpenSearch", icon: "/images/tech/opensearch.svg", color: "#005eb8" },
+  { name: "Apache Kafka", icon: "/images/tech/apache-kafka.svg", color: "#ffffff" },
+  { name: "Socket.IO", icon: "/images/tech/socket-io.svg", color: "#ffffff" },
+  { name: "Ollama", icon: "/images/tech/ollama.svg", color: "#ffffff" },
   { name: "Gemma 3", glyph: Sparkles, color: "#7aa7ff" },
   { name: "Groq AI", glyph: Zap, color: "#f55036" },
   { name: "Scrapy", glyph: Bug, color: "#60a839" },
-  { name: "Gmail API", icon: "https://cdn.simpleicons.org/gmail/ea4335", color: "#ea4335" },
-  { name: "Cloudinary", icon: "https://cdn.simpleicons.org/cloudinary/3448c5", color: "#3448c5" },
+  { name: "Gmail API", icon: "/images/tech/gmail-api.svg", color: "#ea4335" },
+  { name: "Cloudinary", icon: "/images/tech/cloudinary.svg", color: "#3448c5" },
   { name: "Cashfree", glyph: CreditCard, color: "#34a853" },
   { name: "MIME Processing", glyph: MailOpen, color: "#a78bfa" },
   { name: "Browser Storage", glyph: HardDrive, color: "#fbbf24" },
-  { name: "Docker", icon: `${DEVICON_ROOT}/docker/docker-original.svg`, color: "#2496ed" },
-  { name: "Kubernetes", icon: `${DEVICON_ROOT}/kubernetes/kubernetes-original.svg`, color: "#326ce5" },
+  { name: "Docker", icon: "/images/tech/docker.svg", color: "#2496ed" },
+  { name: "Kubernetes", icon: "/images/tech/kubernetes.svg", color: "#326ce5" },
   { name: "Kind", glyph: Boxes, color: "#326ce5" },
-  { name: "Git", icon: `${DEVICON_ROOT}/git/git-original.svg`, color: "#f05032" },
-  { name: "Linux", icon: `${DEVICON_ROOT}/linux/linux-original.svg`, color: "#fcc624" },
-  { name: "Maven", icon: `${DEVICON_ROOT}/maven/maven-original.svg`, color: "#c71a36" },
+  { name: "Git", icon: "/images/tech/git.svg", color: "#f05032" },
+  { name: "Linux", icon: "/images/tech/linux.svg", color: "#fcc624" },
+  { name: "Maven", icon: "/images/tech/maven.svg", color: "#c71a36" },
   { name: "Unit Tests", glyph: FlaskConical, color: "#34a853" },
   { name: "Embedded Kafka", glyph: RadioTower, color: "#e5e7eb" },
 ];
@@ -90,7 +88,7 @@ const TechnologyGallery = memo(function TechnologyGallery() {
   const isNearViewport = useInView(galleryRef, { margin: "400px 0px" });
 
   return (
-    <div className="mt-auto min-w-0 pt-8 sm:pt-10" id="chapter-tech-stack">
+    <div className="min-w-0 scroll-mt-24 pt-10" id="chapter-tech-stack">
       <div
         ref={galleryRef}
         className={`tech-gallery relative overflow-hidden rounded-3xl border border-white/[0.1] bg-white/[0.018] py-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_55px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:py-10 ${isNearViewport ? "" : "tech-gallery-offscreen"}`}
@@ -104,7 +102,7 @@ const TechnologyGallery = memo(function TechnologyGallery() {
                   role="img"
                   aria-label={copy === 0 ? tool.name : undefined}
                   tabIndex={copy === 0 ? 0 : -1}
-                  className="group relative grid h-28 w-28 shrink-0 place-items-center outline-none sm:h-40 sm:w-40"
+                  className="group relative grid h-28 w-28 shrink-0 place-items-center outline-none sm:h-32 sm:w-32"
                 >
                   <span className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2 scale-90 whitespace-nowrap rounded-full border border-white/20 bg-neutral-950/85 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wide text-white opacity-0 shadow-[0_8px_28px_rgba(0,0,0,0.48)] backdrop-blur-xl transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100">
                     {tool.name}
@@ -116,19 +114,19 @@ const TechnologyGallery = memo(function TechnologyGallery() {
                     />
                     {tool.icon ? (
                       <img
-                        src={tool.icon}
+                        src={resolveAssetUrl(tool.icon)}
                         alt=""
                         loading="lazy"
                         decoding="async"
                         width="96"
                         height="96"
-                        className="relative h-16 w-16 object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.38)] transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110 sm:h-24 sm:w-24"
+                        className="relative h-14 w-14 object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.38)] transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110 sm:h-16 sm:w-16"
                       />
                     ) : tool.glyph ? (
                       <tool.glyph
                         aria-hidden="true"
                         strokeWidth={1.55}
-                        className="relative h-16 w-16 drop-shadow-[0_10px_22px_rgba(0,0,0,0.38)] transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110 sm:h-24 sm:w-24"
+                        className="relative h-14 w-14 drop-shadow-[0_10px_22px_rgba(0,0,0,0.38)] transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110 sm:h-16 sm:w-16"
                         style={{ color: tool.color }}
                       />
                     ) : null}
@@ -159,25 +157,15 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
   return (
     <section
       id={section === "experience" ? "experience" : "about"}
-      className="relative mx-auto w-full max-w-5xl space-y-11 border-t border-white/5 px-3 py-9 [container-type:inline-size] select-text sm:space-y-14 sm:px-6 sm:py-12"
+      className={`${sectionShell} space-y-16 [container-type:inline-size] sm:space-y-20`}
     >
       {showAbout && (
         <div className="relative" id="chapter-about">
-          <div
-            className="mb-7 overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-5 sm:mb-8 sm:rounded-2xl sm:px-8 sm:py-8 [container-type:inline-size]"
-          >
-            <span className="block whitespace-nowrap font-display text-[clamp(3.2rem,14cqw,8.6rem)] font-black uppercase leading-[0.82] tracking-[-0.055em] text-neutral-300">
-              SINCE 2022
-            </span>
-          </div>
+          <SectionHeading eyebrow="Since 2022" title="Inside My Creative Core" />
 
           <div className="about-track relative grid gap-10 sm:gap-12">
-            <div className="min-w-0 space-y-12 sm:space-y-20">
-              <div className="space-y-6">
-                <h2 className="font-display text-[2.55rem] font-extrabold leading-[0.98] tracking-tight text-white min-[380px]:text-5xl lg:text-6xl">
-                  Inside My Creative Core
-                </h2>
-                <div className="space-y-5 font-mono text-sm font-light leading-7 text-neutral-300 sm:text-[15px] lg:text-base lg:leading-8">
+            <div className="min-w-0">
+                <div className="max-w-[65ch] space-y-5 font-sidebar text-base leading-7 text-neutral-300">
                   <p className="italic text-neutral-100">Hello,</p>
                   <p>
                     I'm Sidheshwar, a <span className="font-semibold text-amber-300">Software Engineer and Full-Stack Developer</span> pursuing B.Tech at IIT Roorkee. I enjoy understanding how things work, asking the extra question, and staying with a problem until the solution feels both useful and clear.
@@ -199,14 +187,13 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
                   </p>
                   <p className="pt-1 italic text-neutral-100">Warmly,<br /><span className="font-semibold not-italic text-amber-300">Sidheshwar</span></p>
                 </div>
-              </div>
             </div>
 
-            <div className="min-w-0">
+            <div className="order-first min-w-0 @min-[640px]:order-none">
                 <div
-                  className="about-portrait-sticky flex flex-col items-center gap-4 sm:items-end"
+                  className="about-portrait-sticky flex flex-col items-end gap-4"
                 >
-                  <div className="relative aspect-[3/4] w-full max-w-[320px] overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 shadow-2xl">
+                  <div className="relative aspect-[4/3] w-full max-w-[420px] @min-[640px]:aspect-[3/4] @min-[640px]:max-w-[320px] overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 shadow-2xl">
                     <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
                     <img
                       {...aboutPortrait}
@@ -215,20 +202,17 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
                       height="1254"
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover object-[55%_center] transition-transform duration-700 hover:scale-[1.02]"
+                      className="h-full w-full object-cover object-[55%_30%] @min-[640px]:object-[55%_center] transition-transform duration-700 hover:scale-[1.02]"
                     />
                   </div>
                 </div>
             </div>
           </div>
 
-          <div
-            className="mt-14 w-full space-y-7 scroll-mt-24 sm:mt-20"
-            id="chapter-what-i-do"
-          >
-            <h2 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">Capabilities</h2>
-            <div className="grid grid-cols-[minmax(105px,0.72fr)_minmax(0,1.55fr)] gap-5 sm:grid-cols-[minmax(210px,0.78fr)_minmax(0,1.7fr)] sm:gap-10 lg:gap-14">
-              <div className="relative border-r border-white/10 pr-3 sm:pr-7" role="tablist" aria-label="Capability categories">
+          <div className="mt-16 w-full scroll-mt-24 sm:mt-20" id="chapter-what-i-do">
+            <SectionHeading as="h3" title="Capabilities" />
+            <div className="grid gap-6 md:grid-cols-[minmax(200px,0.7fr)_minmax(0,1.7fr)] md:gap-10">
+              <div className="flex flex-wrap gap-2 md:flex-col md:gap-1" role="tablist" aria-label="Capability categories">
                 {whatIDo.map((capability, index) => {
                   const isSelected = index === selectedCapabilityIndex;
                   return (
@@ -239,146 +223,94 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
                       aria-selected={isSelected}
                       aria-controls="selected-capability"
                       onClick={() => setSelectedCapabilityIndex(index)}
-                      className={`group relative block w-full py-3 text-left font-mono transition-colors duration-300 focus-visible:outline-none sm:py-4 ${
-                        isSelected ? "text-amber-300" : "text-neutral-500 hover:text-neutral-200"
+                      className={`cursor-pointer rounded-lg border px-3 py-2 text-left font-sidebar text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 md:px-4 md:py-2.5 ${
+                        isSelected
+                          ? "border-amber-300/40 bg-amber-300/10 text-amber-200"
+                          : "border-white/10 text-neutral-300 hover:bg-white/5 hover:text-white md:border-transparent"
                       }`}
                     >
-                      <span className="mb-1 block text-[10px] font-semibold tracking-[0.16em] sm:text-xs">
-                        {capability.num}
-                      </span>
-                      <span className="block text-xs font-semibold leading-5 sm:text-base sm:leading-6">
-                        {capability.title}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={`absolute -right-[13px] top-1/2 h-7 w-px -translate-y-1/2 bg-amber-300 transition-all duration-300 sm:-right-[29px] ${
-                          isSelected ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0"
-                        }`}
-                      />
+                      {capability.title}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="flex min-h-full min-w-0 flex-col">
+              <div className="min-h-[13rem] min-w-0">
                 {selectedCapability && (
                   <motion.div
                     key={selectedCapability.num}
                     id="selected-capability"
                     role="tabpanel"
-                    className="min-w-0 py-3 sm:py-4"
+                    className="h-full rounded-2xl border border-white/10 bg-[#090b0e]/70 p-5 sm:p-7"
                     initial={{ opacity: 0, x: 12 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <p className="mb-6 font-display text-2xl font-semibold leading-tight tracking-tight text-white sm:mb-8 sm:text-4xl">
+                    <p className="mb-5 font-display text-2xl font-semibold tracking-tight text-white">
                       {selectedCapability.title}
                     </p>
-                    <div className="flex flex-wrap gap-x-5 gap-y-3 sm:gap-x-7 sm:gap-y-4">
-                      {selectedCapability.items.map((item, index) => (
-                        <span
-                          key={item}
-                          className="inline-flex items-center gap-2 font-mono text-sm font-medium leading-6 text-neutral-200 transition-colors duration-200 hover:text-amber-300 sm:text-base sm:leading-7"
-                        >
-                          <span className="h-1 w-1 shrink-0 rounded-full bg-amber-300/70" aria-hidden="true" />
+                    <ul className="flex flex-wrap gap-2.5">
+                      {selectedCapability.items.map((item) => (
+                        <li key={item} className="rounded-lg bg-white/[0.07] px-3 py-2 font-mono text-sm text-neutral-100">
                           {item}
-                          {index < selectedCapability.items.length - 1 && (
-                            <span className="ml-2 hidden text-neutral-700 sm:inline" aria-hidden="true">/</span>
-                          )}
-                        </span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   </motion.div>
                 )}
-
-                <TechnologyGallery />
               </div>
             </div>
+            <TechnologyGallery />
           </div>
         </div>
       )}
 
       {showExperience && (
         <>
-      {/* SECTION 3.5: METICULOUS EDUCATION ARCHIVES (Practice Chronology List) */}
-      <div className="space-y-5 scroll-mt-24" id="chapter-history">
-        {/* Massive Backdrop text: EXPERIENCE left reveal */}
-        <div
-          className="mb-7 overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-5 sm:mb-8 sm:rounded-2xl sm:px-8 sm:py-8 [container-type:inline-size]"
-        >
-          <span className="block whitespace-nowrap font-display text-[clamp(3.2rem,14cqw,8.6rem)] font-black uppercase leading-[0.82] tracking-[-0.055em] text-neutral-300">
-            EXPERIENCE
-          </span>
-        </div>
-
-        {/* Massive Backdrop text: EXPERIENCE (Continuous Arrow Marquee) */}
-        <div className="hidden">
-          <div className="relative w-full flex overflow-hidden whitespace-nowrap">
-            <div className="animate-marquee flex-none min-w-full flex justify-around gap-12 text-4xl sm:text-6xl md:text-[75px] font-black uppercase text-white tracking-widest leading-none pr-10">
-              <span>EXPERIENCE → EXPERIENCE → EXPERIENCE → EXPERIENCE → </span>
-            </div>
-            <div className="animate-marquee flex-none min-w-full flex justify-around gap-12 text-4xl sm:text-6xl md:text-[75px] font-black uppercase text-white tracking-widest leading-none pr-10" aria-hidden="true">
-              <span>EXPERIENCE → EXPERIENCE → EXPERIENCE → EXPERIENCE → </span>
-            </div>
-          </div>
-        </div>
-        <div className="relative ml-2 space-y-5 border-l border-white/5 pl-4 sm:ml-3 sm:space-y-6 sm:pl-6" id="histories-timeline-track">
+      <div className="scroll-mt-24" id="chapter-history">
+        <SectionHeading title="Experience" />
+        <ol id="histories-timeline-track">
           {TIMELINE.map((event) => (
-            <div
+            <li
               key={event.id}
-              className="group relative min-w-0 rounded-xl border border-transparent px-2 py-3 transition-colors hover:border-white/[0.06] hover:bg-white/[0.025] sm:px-3"
+              className="group grid min-w-0 sm:grid-cols-[11rem_minmax(0,1fr)]"
               id={`history-node-${event.id}`}
             >
-              <div className="absolute -left-[25px] top-1.5 flex h-4 w-4 items-center justify-center rounded-full border border-white/10 bg-[#070809] text-neutral-500 transition-colors group-hover:border-amber-500/30 sm:-left-[31px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-neutral-600 group-hover:bg-amber-400 transition-colors" />
-              </div>
-
-              <div className="space-y-2" id={`history-node-body-${event.id}`}>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5" id={`history-node-header-${event.id}`}>
-                  <div>
-                    <h3 className="font-display text-lg font-semibold tracking-tight text-white/90 transition-colors group-hover:text-amber-400 sm:text-xl">
-                      {event.role}
-                    </h3>
-                    <div className="mt-1 font-mono text-sm text-neutral-400">
-                      <span className="text-neutral-300 font-medium">{event.organization}</span>
-                      <span className="mx-1.5">•</span>
-                      <span>{event.location}</span>
-                    </div>
-                  </div>
-                  <span className="self-start rounded border border-[#ffffff08] bg-white/5 px-2.5 py-1 font-mono text-xs text-neutral-300 transition-all group-hover:border-amber-500/25 group-hover:text-amber-400 sm:self-center">
-                    {event.period}
-                  </span>
-                </div>
-
-                <p className="font-mono text-sm font-light leading-7 text-neutral-400 sm:text-base sm:leading-8">
-                  {event.description}
+              <p className="hidden whitespace-nowrap pr-6 pt-0.5 text-right font-mono text-[13px] leading-6 text-neutral-400 sm:block">{event.period}</p>
+              <div className="relative border-l border-white/15 pb-10 pl-6 group-last:pb-0 sm:pl-8">
+                <span className="absolute -left-[5px] top-2 h-[9px] w-[9px] rounded-full bg-neutral-500 ring-4 ring-black transition-colors group-hover:bg-amber-400" aria-hidden="true" />
+                <p className="mb-1 font-mono text-[13px] leading-6 text-neutral-400 sm:hidden">{event.period}</p>
+                <h3 className="font-display text-xl font-semibold leading-7 tracking-tight text-white transition-colors group-hover:text-amber-300">
+                  {event.role}
+                </h3>
+                <p className="mt-1 font-sidebar text-[15px] leading-6 text-neutral-400">
+                  <span className="font-medium text-neutral-200">{event.organization}</span>
+                  <span className="mx-2" aria-hidden="true">·</span>
+                  {event.location}
                 </p>
+                <p className="mt-3 max-w-[65ch] font-sidebar text-base leading-7 text-neutral-300">{event.description}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
 
       {/* SECTION 3.6: ACHIEVEMENTS & AWARDS */}
       <div
-        className="space-y-6 border-t border-white/5 pt-9 scroll-mt-24 sm:pt-12"
+        className="scroll-mt-24"
         id="chapter-awards"
       >
-        <div className="mb-7 overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-5 sm:mb-8 sm:rounded-2xl sm:px-8 sm:py-8 [container-type:inline-size]">
-          <span className="block whitespace-nowrap font-display text-[clamp(2.5rem,11.5cqw,7.2rem)] font-black uppercase leading-[0.82] tracking-[-0.055em] text-neutral-300">
-            ACHIEVEMENTS
-          </span>
-        </div>
+        <SectionHeading as="h3" title="Achievements" />
 
-        <div className="grid grid-cols-1 gap-6 pl-1 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10">
           <div className="space-y-3">
             <h4 className="font-display text-lg font-semibold tracking-tight text-amber-400">
               Industry recognition
             </h4>
             <div className="space-y-2">
               {industryAwards.map((item, idx) => (
-                <div key={idx} className="group flex items-start justify-between gap-3 border-b border-white/[0.03] py-2.5 text-sm transition-colors hover:border-amber-500/20">
-                  <span className="min-w-0 font-mono text-sm leading-6 text-neutral-200 transition-colors group-hover:text-amber-400 sm:text-base">{item.award}</span>
+                <div key={idx} className="group flex items-start justify-between gap-3 border-b border-white/10 py-2.5 text-sm transition-colors hover:border-amber-500/20">
+                  <span className="min-w-0 font-sidebar text-[15px] leading-6 text-neutral-200 transition-colors group-hover:text-amber-400">{item.award}</span>
                   <span className="shrink-0 font-mono text-xs leading-6 text-neutral-400 transition-colors group-hover:text-white sm:text-sm">{item.year}</span>
                 </div>
               ))}
@@ -391,8 +323,8 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
             </h4>
             <div className="space-y-2">
               {teamAwards.map((item, idx) => (
-                <div key={idx} className="group flex items-start justify-between gap-3 border-b border-white/[0.03] py-2.5 text-sm transition-colors hover:border-amber-500/20">
-                  <span className="min-w-0 font-mono text-sm leading-6 text-neutral-200 transition-colors group-hover:text-amber-400 sm:text-base">{item.award}</span>
+                <div key={idx} className="group flex items-start justify-between gap-3 border-b border-white/10 py-2.5 text-sm transition-colors hover:border-amber-500/20">
+                  <span className="min-w-0 font-sidebar text-[15px] leading-6 text-neutral-200 transition-colors group-hover:text-amber-400">{item.award}</span>
                   <span className="shrink-0 font-mono text-xs leading-6 text-neutral-400 transition-colors group-hover:text-white sm:text-sm">{item.year}</span>
                 </div>
               ))}
@@ -402,37 +334,10 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
       </div>
 
       {/* SECTION 3.7: CLIENT WORDS */}
-      <div className="space-y-6 relative py-4 scroll-mt-24" id="chapter-testimonials">
-        {/* Huge backdrop of words left reveal */}
-        <div
-          className="mb-7 overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-5 sm:mb-8 sm:rounded-2xl sm:px-8 sm:py-8 [container-type:inline-size]"
-        >
-          <span className="block whitespace-nowrap font-display text-[clamp(2.6rem,12cqw,7.5rem)] font-black uppercase leading-[0.82] tracking-[-0.055em] text-neutral-300">
-            WORDS MATTER
-          </span>
-        </div>
-
-        {/* Huge backdrop of words (Continuous Arrow Marquee) */}
-        <div className="hidden">
-          <div className="relative w-full flex overflow-hidden whitespace-nowrap">
-            <div className="animate-marquee flex-none min-w-full flex justify-around gap-12 text-4xl sm:text-6xl md:text-[75px] font-black uppercase text-white tracking-widest leading-none pr-10">
-              <span>WORDS MATTER → WORDS MATTER → WORDS MATTER → WORDS MATTER → </span>
-            </div>
-            <div className="animate-marquee flex-none min-w-full flex justify-around gap-12 text-4xl sm:text-6xl md:text-[75px] font-black uppercase text-white tracking-widest leading-none pr-10" aria-hidden="true">
-              <span>WORDS MATTER → WORDS MATTER → WORDS MATTER → WORDS MATTER → </span>
-            </div>
-          </div>
-        </div>
-        <div className="relative space-y-10">
-          <div className="text-center">
-            <h3 className="font-display text-3xl text-white font-extrabold tracking-tight select-none min-[380px]:text-4xl sm:text-6xl">
-              Feedback That <span className="text-neutral-500">Fuels Me</span>
-            </h3>
-          </div>
-
-          <div className="relative mx-auto max-w-2xl space-y-6 px-2 sm:px-6" id="testimonials-list">
+      <div className="relative scroll-mt-24" id="chapter-testimonials">
+        <SectionHeading as="h3" eyebrow="Words matter" title="Feedback That Fuels Me" />
+          <div className="grid gap-5 @min-[640px]:grid-cols-2" id="testimonials-list">
             {feedback.map((f, idx) => {
-              const isEven = idx % 2 === 0;
               return (
                 <a
                   key={idx}
@@ -440,19 +345,11 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Open ${f.author}'s recommendation on LinkedIn`}
-                  className={`group/recommendation relative flex cursor-pointer flex-col justify-between rounded-2xl border border-white/[0.09] bg-white/[0.012] p-5 pl-20 pr-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_18px_45px_rgba(0,0,0,0.12)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/25 hover:bg-white/[0.035] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.11),0_24px_60px_rgba(0,0,0,0.22)] sm:p-8 ${
-                    isEven 
-                      ? "sm:pl-20 sm:pr-8 text-left" 
-                      : "sm:pl-8 sm:pr-20 text-left"
-                  }`}
+                  className="group/recommendation flex cursor-pointer flex-col gap-5 rounded-2xl border border-white/10 bg-[#090b0e]/70 p-5 transition-colors duration-300 hover:border-amber-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:p-6"
                   id={`testimonial-row-${idx}`}
                 >
-                  {/* Floating Avatar. Offset left or right depending on row layout */}
-                  <div className={`absolute top-6 h-12 w-12 translate-y-0 overflow-hidden rounded-full border border-white/10 bg-neutral-900 shadow-2xl sm:top-1/2 sm:h-14 sm:w-14 sm:-translate-y-1/2 ${
-                    isEven 
-                      ? "left-5 sm:left-[-24px]" 
-                      : "left-5 sm:left-auto sm:right-[-24px]"
-                  }`}>
+                  <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-white/10 bg-neutral-900">
                     {f.avatarCrop ? (
                       <div
                         role="img"
@@ -476,29 +373,20 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
                     )}
                   </div>
 
-                  {/* Body Copy - Monospace code block style */}
-                  <p className="mb-5 font-mono text-sm font-light leading-7 text-neutral-200 select-text sm:text-base sm:leading-8">
-                    <span className="text-amber-400 font-bold text-sm mr-1">“</span>
-                    {f.quote}
-                    <span className="text-amber-400 font-bold text-sm ml-1">”</span>
-                  </p>
-                  
-                  {/* Author Line */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs sm:text-sm">
-                    <span className="min-w-0">
-                      <span className="text-white font-bold">{f.author}</span>
-                      <span className="text-neutral-400">, {f.role}</span>
-                      {f.date && <span className="mt-1 block text-[11px] text-neutral-500 sm:text-xs">{f.date}</span>}
-                    </span>
-                    <span className="text-amber-400 transition-transform duration-300 group-hover/recommendation:translate-x-1">
-                      Click here →
-                    </span>
+                    <p className="min-w-0 font-sidebar text-sm leading-5 text-neutral-400">
+                      <span className="block text-base font-semibold text-white">{f.author}</span>
+                      {f.role}
+                    </p>
                   </div>
+                  <p className="font-sidebar text-base leading-7 text-neutral-200">“{f.quote}”</p>
+                  <p className="mt-auto flex flex-wrap justify-between gap-3 font-mono text-xs text-neutral-400">
+                    <span>{f.date}</span>
+                    <span className="text-amber-300">View on LinkedIn →</span>
+                  </p>
                 </a>
               );
             })}
           </div>
-        </div>
       </div>
 
         </>

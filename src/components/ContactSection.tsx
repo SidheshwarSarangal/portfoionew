@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { usePortfolioContent } from "../content";
 import { Sparkles, ArrowRight, Code2, Download, Mail, Github } from "lucide-react";
 import { trackEvent } from "../lib/analytics";
+import { sectionShell } from "./SectionHeading";
 import SocialLinks from "./SocialLinks";
 
 type SubmissionState = "idle" | "compiling" | "success" | "error";
@@ -114,16 +115,16 @@ export default function ContactSection() {
   const actionTooltipClass = "pointer-events-none absolute left-1/2 top-full z-30 mt-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-full border border-white/15 bg-neutral-950/95 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wide text-white opacity-0 shadow-xl backdrop-blur-xl transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100";
 
   return (
-    <footer id="contact" className="relative z-10 mx-auto w-full max-w-5xl border-t border-white/5 px-3 py-9 select-text sm:px-6 sm:py-12">
+    <footer id="contact" className={sectionShell}>
       
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.76fr)_minmax(0,1.24fr)] lg:gap-10 xl:gap-12">
         {/* Left Column: Stacked monumental header */}
         <div className="min-w-0 space-y-6">
-          <h2 className="font-display text-[clamp(3.25rem,15vw,5.8rem)] font-extrabold leading-[0.9] tracking-[-0.055em] text-white select-none">
+          <h2 className="font-display text-[clamp(3rem,14vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.04em] lg:text-6xl text-white select-none">
             Let's Work <br />
             Together
           </h2>
-          <p className="max-w-sm pt-2 font-mono text-base font-light leading-7 text-neutral-400 sm:text-lg sm:leading-8">
+          <p className="max-w-sm pt-2 font-sidebar text-base leading-7 text-neutral-300">
             Got an idea, a project, or want to discuss full-stack systems? Let's connect.
           </p>
 
@@ -178,38 +179,38 @@ export default function ContactSection() {
           <div className="space-y-5 p-4 sm:p-6">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="space-y-2 text-left">
-                <label className="flex gap-2 font-mono text-sm select-none">
+                <label htmlFor="contact-firstName" className="flex gap-2 font-mono text-sm select-none">
                   <span className="text-neutral-500">01</span><span className="text-[#d8a0d2]">string</span><span className="text-neutral-300">first_name*</span>
                 </label>
-                <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder='"Your first name"' className="w-full rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} required />
+                <input id="contact-firstName" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder='"Your first name"' className="w-full rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} required />
               </div>
               <div className="space-y-2 text-left">
-                <label className="flex gap-2 font-mono text-sm select-none">
+                <label htmlFor="contact-lastName" className="flex gap-2 font-mono text-sm select-none">
                   <span className="text-neutral-500">02</span><span className="text-[#d8a0d2]">string</span><span className="text-neutral-300">last_name</span>
                 </label>
-                <input type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder='"Your last name"' className="w-full rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} />
+                <input id="contact-lastName" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder='"Your last name"' className="w-full rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} />
               </div>
             </div>
 
             <div className="space-y-2 text-left">
-              <label className="flex gap-2 font-mono text-sm select-none">
+              <label htmlFor="contact-email" className="flex gap-2 font-mono text-sm select-none">
                 <span className="text-neutral-500">03</span><span className="text-[#6edbc3]">const char*</span><span className="text-neutral-300">email*</span>
               </label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder='"you@example.com"' className="w-full rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} required />
+              <input id="contact-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder='"you@example.com"' className="w-full rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} required />
             </div>
 
             <div className="space-y-2 text-left">
-              <label className="flex gap-2 font-mono text-sm select-none">
+              <label htmlFor="contact-subject" className="flex gap-2 font-mono text-sm select-none">
                 <span className="text-neutral-500">04</span><span className="text-[#d8a0d2]">string</span><span className="text-neutral-300">subject</span>
               </label>
-              <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder='"Project idea"' className="w-full rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} />
+              <input id="contact-subject" type="text" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder='"Project idea"' className="w-full rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} />
             </div>
 
             <div className="space-y-2 text-left">
-              <label className="flex gap-2 font-mono text-sm select-none">
+              <label htmlFor="contact-message" className="flex gap-2 font-mono text-sm select-none">
                 <span className="text-neutral-500">05</span><span className="text-[#6edbc3]">message</span><span className="text-neutral-300">body*</span>
               </label>
-              <textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder='// Write your message here...' className="w-full resize-none rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base leading-7 text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} required />
+              <textarea id="contact-message" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder='// Write your message here...' className="w-full resize-none rounded-lg border border-white/[0.08] bg-black/25 px-4 py-3.5 font-mono text-base leading-7 text-white outline-none transition-colors placeholder:text-neutral-600 hover:border-white/15 focus:border-[#4285f4]/55 disabled:cursor-wait disabled:opacity-60" disabled={loading} required />
             </div>
 
             {submissionState !== "idle" && (

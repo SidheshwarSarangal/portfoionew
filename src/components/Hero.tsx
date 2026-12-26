@@ -9,10 +9,11 @@ const entranceEase = [0.22, 1, 0.36, 1] as const;
 const portrait = responsiveImage("/images/profile/portfolio-hero.png", "(min-width: 1200px) 30vw, (min-width: 768px) 54vw, min(82vw, 370px)");
 
 interface HeroProps {
+  onNavigate: (sectionId: string) => void;
   playIntro?: boolean;
 }
 
-export default function Hero({ playIntro = true }: HeroProps) {
+export default function Hero({ onNavigate, playIntro = true }: HeroProps) {
   const [highlightIndex, setHighlightIndex] = useState(0);
   const [highlightsVisible, setHighlightsVisible] = useState(true);
   const heroRef = useRef<HTMLElement>(null);
@@ -173,7 +174,7 @@ export default function Hero({ playIntro = true }: HeroProps) {
       </div>
 
       <motion.div
-        className="hero-mobile-highlights relative z-20 grid grid-cols-1 items-start gap-2 px-3 py-3 text-center sm:grid-cols-2 sm:gap-8 sm:px-4 sm:py-4 sm:text-left min-[1320px]:hidden"
+        className="hero-mobile-highlights relative z-20 grid grid-cols-2 items-center gap-4 px-1 py-2 text-left sm:gap-8 sm:px-4 sm:py-4 min-[1320px]:hidden"
         aria-live="polite"
         initial={skipIntro ? false : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
@@ -181,17 +182,34 @@ export default function Hero({ playIntro = true }: HeroProps) {
         transition={skipIntro ? { duration: 0 } : { duration: 0.8, delay: 1.95, ease: entranceEase }}
       >
         <span
-          className={`font-serif text-[1.45rem] min-[380px]:text-[1.7rem] sm:text-[2rem] italic leading-tight tracking-[-0.035em] text-[#d7dadd] transition-all duration-[1500ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${highlightsVisible ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-sm"}`}
+          className={`font-serif text-xl min-[380px]:text-[1.4rem] sm:text-[2rem] italic leading-tight tracking-[-0.035em] text-[#d7dadd] transition-all duration-[1500ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${highlightsVisible ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-sm"}`}
         >
           {leftHighlights[highlightIndex % leftHighlights.length]}
         </span>
         <span
-          className={`font-serif text-[1.45rem] min-[380px]:text-[1.7rem] sm:text-[2rem] italic leading-tight tracking-[-0.035em] text-center sm:text-right text-[#d7dadd] transition-all duration-[1500ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${highlightsVisible ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-sm"}`}
+          className={`font-serif text-xl min-[380px]:text-[1.4rem] sm:text-[2rem] italic leading-tight tracking-[-0.035em] text-right text-[#d7dadd] transition-all duration-[1500ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${highlightsVisible ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-sm"}`}
         >
           {rightHighlights[highlightIndex % rightHighlights.length]}
         </span>
       </motion.div>
 
+      {/* The profile sidebar carries these actions on wide screens. */}
+      <div className="relative z-20 mt-3 grid grid-cols-2 gap-3 px-1 sm:mx-auto sm:w-full sm:max-w-md min-[1200px]:hidden">
+        <button
+          type="button"
+          onClick={() => onNavigate("work")}
+          className="cursor-pointer rounded-xl bg-white px-4 py-3 font-sidebar text-[15px] font-semibold text-black transition-colors hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+        >
+          View projects
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate("contact")}
+          className="cursor-pointer rounded-xl border border-white/20 bg-black/40 px-4 py-3 font-sidebar text-[15px] font-semibold text-white transition-colors hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+        >
+          Contact me
+        </button>
+      </div>
     </section>
   );
 }

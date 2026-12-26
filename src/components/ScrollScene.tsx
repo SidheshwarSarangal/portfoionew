@@ -1,16 +1,9 @@
-import type { ReactNode, RefObject } from "react";
+import type { ReactNode } from "react";
 
-interface ScrollSceneProps {
-  children: ReactNode;
-  containerRef: RefObject<HTMLDivElement | null>;
-}
-
-export default function ScrollScene({ children }: ScrollSceneProps) {
+export default function ScrollScene({ children }: { children: ReactNode }) {
   return (
-    <div className="scroll-scene relative min-h-[calc(100svh-4rem)]">
-      <div className="scroll-scene-content min-h-[calc(100svh-4rem)]">
-        {children}
-      </div>
+    <div className="scroll-scene relative">
+      <div className="scroll-scene-content">{children}</div>
     </div>
   );
 }
