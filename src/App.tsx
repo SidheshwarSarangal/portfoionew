@@ -24,7 +24,21 @@ import { useMediaQuery } from "./hooks/useMediaQuery";
 
 const ProjectDetailModal = lazy(() => import("./components/ProjectDetailModal"));
 const ArticleModal = lazy(() => import("./components/ArticleModal"));
-const INFO_SECTION_IDS = ["hero", "work", "about", "experience", "writings", "contact"] as const;
+// Every index entry, in page order.
+const INFO_SECTION_IDS = [
+  "hero",
+  "work",
+  "about",
+  "chapter-what-i-do",
+  "chapter-tech-stack",
+  "experience",
+  "chapter-awards",
+  "chapter-testimonials",
+  "writings",
+  "contact",
+] as const;
+// A section becomes active once its top passes this far below the top of the scroll area.
+const ACTIVE_SECTION_OFFSET = 200;
 const sectionRailAccents: Record<string, { primary: string; secondary: string }> = {
   hero: { primary: "#4285f4", secondary: "#7aa7ff" },
   work: { primary: "#fbbc04", secondary: "#f59e0b" },
@@ -56,6 +70,12 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const infoSlideScrollerRef = useRef<HTMLDivElement>(null);
+  // The info view mounts only after the previous view's exit animation, so effects wait for this element.
+  const [infoScroller, setInfoScroller] = useState<HTMLDivElement | null>(null);
+  const attachInfoScroller = useCallback((element: HTMLDivElement | null) => {
+    infoSlideScrollerRef.current = element;
+    setInfoScroller(element);
+  }, []);
   const keyboardScrollFrameRef = useRef<number | null>(null);
   const keyboardScrollTargetRef = useRef<number | null>(null);
   const keyboardScrollDirectionRef = useRef(0);
@@ -130,7 +150,8 @@ export default function App() {
         setIsDirectSectionChange(false);
         return;
       }
-      const top = scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      const top = scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - margin;
       scroller.scrollTo({ top, behavior: "auto" });
 
       sectionRevealFrameRef.current = window.requestAnimationFrame(() => {
@@ -157,15 +178,30 @@ export default function App() {
   }, [handleScrollToSection]);
 
   useEffect(() => {
-    if (activeView !== "info") return;
-
-    const scroller = infoSlideScrollerRef.current;
+    const scroller = infoScroller;
     if (!scroller) return;
 
     const sections = INFO_SECTION_IDS
-      .map((id) => ({ id, element: document.getElementById(id) }))
-      .filter((item): item is { id: (typeof INFO_SECTION_IDS)[number]; element: HTMLElement } => Boolean(item.element));
+      .map((id) => document.getElementById(id))
+      .filter((element) => element !== null);
     if (!sections.length) return;
+
+    let syncFrame: number | null = null;
+    const syncActiveSection = () => {
+      syncFrame = null;
+      // Keep a clicked entry selected while the page jumps to it.
+      if (directSectionChangeRef.current) return;
+
+      const atEnd = scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+      const line = scroller.getBoundingClientRect().top + ACTIVE_SECTION_OFFSET;
+      const current = atEnd
+        ? sections[sections.length - 1]
+        : sections.filter((element) => element.getBoundingClientRect().top <= line).at(-1) ?? sections[0];
+      setActiveSection(current.id);
+    };
+    const scheduleSync = () => {
+      if (syncFrame === null) syncFrame = window.requestAnimationFrame(syncActiveSection);
+    };
 
     const supportsScrollEnd = "onscrollend" in scroller;
     const markScrollStart = () => {
@@ -190,29 +226,16 @@ export default function App() {
     scroller.addEventListener("scroll", markScrollStart, { passive: true });
     if (supportsScrollEnd) scroller.addEventListener("scrollend", markScrollEnd);
 
-    const observer = new IntersectionObserver((entries) => {
-      if (directSectionChangeRef.current) return;
-
-      const visibleEntry = entries.find((entry) => entry.isIntersecting);
-      const sectionId = visibleEntry?.target.id;
-      if (sectionId) {
-        setActiveSection((current) => current === sectionId ? current : sectionId);
-      }
-    }, {
-      root: scroller,
-      // A thin observation band at the same 36% reading position used previously.
-      rootMargin: "-35.5% 0px -63.5% 0px",
-      threshold: 0,
-    });
-
-    sections.forEach(({ element }) => observer.observe(element));
+    scroller.addEventListener("scroll", scheduleSync, { passive: true });
+    scheduleSync();
     return () => {
-      observer.disconnect();
+      if (syncFrame !== null) window.cancelAnimationFrame(syncFrame);
+      scroller.removeEventListener("scroll", scheduleSync);
       scroller.removeEventListener("scroll", markScrollStart);
       if (supportsScrollEnd) scroller.removeEventListener("scrollend", markScrollEnd);
       markScrollEnd();
     };
-  }, [activeView]);
+  }, [infoScroller]);
 
   const showProjectsView = useCallback(() => handleViewChange("projects"), [handleViewChange]);
   const showSocialView = useCallback(() => handleViewChange("social"), [handleViewChange]);
@@ -261,7 +284,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (activeView !== "info" || selectedProject || selectedArticle) return;
+    if (activeView !== "info" || !infoScroller || selectedProject || selectedArticle) return;
 
     const stopKeyboardScroll = () => {
       if (keyboardScrollFrameRef.current !== null) {
@@ -331,17 +354,17 @@ export default function App() {
       }
     };
 
-    const scroller = infoSlideScrollerRef.current;
+    const scroller = infoScroller;
     window.addEventListener("keydown", handleArrowScroll);
-    scroller?.addEventListener("wheel", stopKeyboardScroll, { passive: true });
-    scroller?.addEventListener("touchstart", stopKeyboardScroll, { passive: true });
+    scroller.addEventListener("wheel", stopKeyboardScroll, { passive: true });
+    scroller.addEventListener("touchstart", stopKeyboardScroll, { passive: true });
     return () => {
       window.removeEventListener("keydown", handleArrowScroll);
-      scroller?.removeEventListener("wheel", stopKeyboardScroll);
-      scroller?.removeEventListener("touchstart", stopKeyboardScroll);
+      scroller.removeEventListener("wheel", stopKeyboardScroll);
+      scroller.removeEventListener("touchstart", stopKeyboardScroll);
       stopKeyboardScroll();
     };
-  }, [activeView, reduceMotion, selectedArticle, selectedProject]);
+  }, [activeView, infoScroller, reduceMotion, selectedArticle, selectedProject]);
 
   // Bio is a compact-layout tab. Once that tab is hidden, keep Info in the center pane.
   useEffect(() => {
@@ -445,7 +468,7 @@ export default function App() {
             {activeView === "info" ? (
               <motion.div
                 key="info-view"
-                ref={infoSlideScrollerRef}
+                ref={attachInfoScroller}
                 className={`section-slide-scroller absolute inset-0 z-10 overflow-y-auto overscroll-y-contain ${isDirectSectionChange ? "pointer-events-none" : ""}`}
                 initial={reduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: isDirectSectionChange ? 0 : 1 }}

@@ -88,7 +88,7 @@ const TechnologyGallery = memo(function TechnologyGallery() {
   const isNearViewport = useInView(galleryRef, { margin: "400px 0px" });
 
   return (
-    <div className="min-w-0 scroll-mt-24 pt-10" id="chapter-tech-stack">
+    <div className="min-w-0 pt-10" id="chapter-tech-stack">
       <div
         ref={galleryRef}
         className={`tech-gallery relative overflow-hidden rounded-3xl border border-white/[0.1] bg-white/[0.018] py-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_55px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:py-10 ${isNearViewport ? "" : "tech-gallery-offscreen"}`}
@@ -209,7 +209,7 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
             </div>
           </div>
 
-          <div className="mt-16 w-full scroll-mt-24 sm:mt-20" id="chapter-what-i-do">
+          <div className="mt-16 w-full scroll-mt-12 sm:mt-20" id="chapter-what-i-do">
             <SectionHeading as="h3" title="Capabilities" />
             <div className="grid gap-6 md:grid-cols-[minmax(200px,0.7fr)_minmax(0,1.7fr)] md:gap-10">
               <div className="flex flex-wrap gap-2 md:flex-col md:gap-1" role="tablist" aria-label="Capability categories">
@@ -267,7 +267,7 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
 
       {showExperience && (
         <>
-      <div className="scroll-mt-24" id="chapter-history">
+      <div className="scroll-mt-12" id="chapter-history">
         <SectionHeading title="Experience" />
         <ol id="histories-timeline-track">
           {TIMELINE.map((event) => (
@@ -297,7 +297,7 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
 
       {/* SECTION 3.6: ACHIEVEMENTS & AWARDS */}
       <div
-        className="scroll-mt-24"
+        className="scroll-mt-12"
         id="chapter-awards"
       >
         <SectionHeading as="h3" title="Achievements" />
@@ -334,7 +334,7 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
       </div>
 
       {/* SECTION 3.7: CLIENT WORDS */}
-      <div className="relative scroll-mt-24" id="chapter-testimonials">
+      <div className="relative scroll-mt-12" id="chapter-testimonials">
         <SectionHeading as="h3" eyebrow="Words matter" title="Feedback That Fuels Me" />
           <div className="grid gap-5 @min-[640px]:grid-cols-2" id="testimonials-list">
             {feedback.map((f, idx) => {

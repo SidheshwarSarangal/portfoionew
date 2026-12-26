@@ -29,14 +29,7 @@ const SIDEBAR_SYMBOLS: SidebarSymbol[] = [
 const getItemHeight = (item: SidebarSymbol) => item.level ? 36 : 42;
 
 export default function RightSidebar({ activeSection, onSymbolClick, variant = "desktop" }: RightSidebarProps) {
-
-  const resolvedActiveSection = ["chapter-what-i-do", "chapter-tech-stack"].includes(activeSection)
-    ? "about"
-    : ["chapter-testimonials", "chapter-awards"].includes(activeSection)
-      ? "experience"
-      : activeSection;
-
-  const activeIndex = SIDEBAR_SYMBOLS.findIndex((symbol) => symbol.id === resolvedActiveSection);
+  const activeIndex = SIDEBAR_SYMBOLS.findIndex((symbol) => symbol.id === activeSection);
   const activeTop = activeIndex === -1
     ? 0
     : SIDEBAR_SYMBOLS.slice(0, activeIndex).reduce((top, item) => top + getItemHeight(item) + (item.gapBefore ?? 0), 0)
@@ -48,7 +41,7 @@ export default function RightSidebar({ activeSection, onSymbolClick, variant = "
       id={variant === "desktop" ? "right-indexes-sidebar" : "right-indexes-drawer"}
       className={`sidebar-readable-text border-l border-white/10 px-5 pb-8 pt-24 sm:px-7 sm:pb-10 sm:pt-28 bg-[#08090c]/70 backdrop-blur-2xl backdrop-saturate-150 shadow-[-24px_0_70px_rgba(0,0,0,0.22)] flex-col select-none ${
         variant === "desktop"
-          ? "w-[300px] h-screen fixed right-0 top-0 hidden 2xl:flex z-20"
+          ? "w-[300px] h-screen fixed right-0 top-0 hidden overflow-y-auto 2xl:flex z-20"
           : "relative flex h-full w-full overflow-y-auto"
       }`}
     >
@@ -80,7 +73,7 @@ export default function RightSidebar({ activeSection, onSymbolClick, variant = "
 
           <ul className="text-left">
             {SIDEBAR_SYMBOLS.map((item, index) => {
-              const isSelected = resolvedActiveSection === item.id;
+              const isSelected = activeSection === item.id;
               const itemHeight = getItemHeight(item);
               const isNested = Boolean(item.level);
               return (
@@ -95,6 +88,7 @@ export default function RightSidebar({ activeSection, onSymbolClick, variant = "
                   <button
                     type="button"
                     onClick={() => onSymbolClick(item.id)}
+                    aria-current={isSelected ? "location" : undefined}
                     className={`w-full text-left font-sidebar rounded-lg transition-all duration-150 overflow-hidden text-ellipsis whitespace-nowrap block ${
                       isNested ? "py-2 pl-9 pr-2 text-[15px]" : "py-2.5 pl-5 pr-2 text-base"
                     } cursor-pointer hover:bg-white/5 ${
