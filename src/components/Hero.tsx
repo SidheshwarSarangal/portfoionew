@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
+import { responsiveImage } from "../lib/assets";
 
 const leftHighlights = ["Full-stack Developer", "Problem Solver", "Python Developer", "IIT Roorkee Graduate"];
 const rightHighlights = ["Backend Systems", "Quick Learner", "MERN Developer"];
 const entranceEase = [0.22, 1, 0.36, 1] as const;
+// Keep in sync with the hero preload in index.html, or the image downloads twice.
+const portrait = responsiveImage("/images/profile/portfolio-hero.png", "(min-width: 1200px) 30vw, (min-width: 768px) 54vw, min(82vw, 370px)");
 
 interface HeroProps {
   playIntro?: boolean;
 }
 
 export default function Hero({ playIntro = true }: HeroProps) {
-  const portraitUrl = `${import.meta.env.BASE_URL}images/profile/portfolio-hero.png`;
   const [highlightIndex, setHighlightIndex] = useState(0);
   const [highlightsVisible, setHighlightsVisible] = useState(true);
   const heroRef = useRef<HTMLElement>(null);
@@ -98,7 +100,7 @@ export default function Hero({ playIntro = true }: HeroProps) {
             style={{ borderRadius: "0 0 50% 50% / 0 0 30% 30%" }}
           >
             <img
-              src={portraitUrl}
+              {...portrait}
               alt="Sidheshwar Sarangal"
               width="1024"
               height="1536"

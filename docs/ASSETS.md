@@ -76,6 +76,16 @@ flowchart TD
   F --> G[Test card + download]
 ```
 
+## Resized Copies
+
+Project photos and profile portraits have `<name>-<width>.webp` copies beside the original, so browsers decode an image near its displayed size. `responsiveImage` in `src/lib/assets.ts` lists which images have copies; anything unlisted uses its original file.
+
+- Project photos: 640 and 1000 px wide
+- `general-image.png`: 240, 480 and 960 px wide
+- `portfolio-hero.png`: 480, 720 and 1024 px wide (also preloaded in `index.html`)
+
+When you replace one of these originals, regenerate its copies. Keep the originals: SEO and social previews use them.
+
 ## Preservation Rule
 
 ```mermaid

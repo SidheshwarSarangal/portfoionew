@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Project } from "../types";
 import { trackEvent } from "../lib/analytics";
-import { resolveAssetUrl } from "../lib/assets";
+import { resolveAssetUrl, responsiveImage } from "../lib/assets";
 
 interface ProjectDetailModalProps {
   project: Project | null;
@@ -62,7 +62,7 @@ export default function ProjectDetailModal({ project, onClose }: ProjectDetailMo
     technology,
     purpose: `Used as part of the ${project.category.toLowerCase()} implementation.`,
   }));
-  const useCaseImageUrl = resolveAssetUrl(project.hoverImageUrl);
+  const useCaseImage = responsiveImage(project.hoverImageUrl, "(min-width: 1152px) 1152px, 100vw");
   const pdfUrl = resolveAssetUrl(project.pdfUrl);
   const timeline = [project.startedAt, project.completedAt].filter(Boolean).join(" — ") || project.year;
 
@@ -99,10 +99,10 @@ export default function ProjectDetailModal({ project, onClose }: ProjectDetailMo
         </button>
 
         <header className="relative isolate overflow-hidden border-b border-white/[0.08] px-3.5 pb-6 pt-16 min-[380px]:px-4 sm:px-8 sm:pb-9 sm:pt-12 lg:px-10 lg:py-14">
-          {useCaseImageUrl && (
+          {useCaseImage.src && (
             <div className="pointer-events-none absolute inset-0 -z-20" aria-hidden="true">
               <img
-                src={useCaseImageUrl}
+                {...useCaseImage}
                 alt=""
                 decoding="async"
                 className="h-full w-full scale-[1.04] object-cover opacity-90 blur-[1.5px] saturate-110"

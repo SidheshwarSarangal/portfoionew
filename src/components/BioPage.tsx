@@ -5,12 +5,13 @@ import {
 import { usePortfolioContent } from "../content";
 import SocialLinks, { findSocialLink, LinkedInBrandMark } from "./SocialLinks";
 import { useCopyFeedback } from "../hooks/useCopyFeedback";
+import { responsiveImage } from "../lib/assets";
 
 export default function BioPage() {
   const { personalBio: PERSONAL_BIO, socialLinks: SOCIAL_LINKS } = usePortfolioContent();
   const { copied, copyText } = useCopyFeedback();
   const linkedin = findSocialLink(SOCIAL_LINKS, "LinkedIn");
-  const compactPortraitUrl = `${import.meta.env.BASE_URL}images/profile/general-image.png`;
+  const compactPortrait = responsiveImage("/images/profile/general-image.png", "112px");
   const resumeUrl = PERSONAL_BIO.resumeUrl?.startsWith("/")
     ? `${import.meta.env.BASE_URL}${PERSONAL_BIO.resumeUrl.slice(1)}`
     : PERSONAL_BIO.resumeUrl;
@@ -35,7 +36,7 @@ export default function BioPage() {
               <div className="pointer-events-none absolute -inset-2 scale-90 rounded-full border border-[#fbbc04]/0 opacity-0 transition-all duration-500 ease-out group-hover:scale-100 group-hover:border-[#fbbc04]/80 group-hover:opacity-100 group-hover:shadow-[0_0_28px_rgba(251,188,4,0.28)]" />
               <div className="pointer-events-none absolute -inset-1 rounded-full border border-white/10 transition-all duration-500 ease-out group-hover:border-white/35" />
               <img
-                src={compactPortraitUrl}
+                {...compactPortrait}
                 alt={PERSONAL_BIO.name}
                 width="128"
                 height="128"

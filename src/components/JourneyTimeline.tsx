@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePortfolioContent } from "../content";
+import { responsiveImage } from "../lib/assets";
 
 interface JourneyTimelineProps {
   section?: "about" | "experience" | "all";
@@ -152,7 +153,7 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
   } = usePortfolioContent();
   const showAbout = section !== "experience";
   const showExperience = section !== "about";
-  const aboutPortraitUrl = `${import.meta.env.BASE_URL}images/profile/general-image.png`;
+  const aboutPortrait = responsiveImage("/images/profile/general-image.png", "427px");
   const [selectedCapabilityIndex, setSelectedCapabilityIndex] = useState(0);
   const selectedCapability = whatIDo[selectedCapabilityIndex] ?? whatIDo[0];
   return (
@@ -208,7 +209,7 @@ export default function JourneyTimeline({ section = "all" }: JourneyTimelineProp
                   <div className="relative aspect-[3/4] w-full max-w-[320px] overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 shadow-2xl">
                     <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
                     <img
-                      src={aboutPortraitUrl}
+                      {...aboutPortrait}
                       alt="Sidheshwar Sarangal"
                       width="1254"
                       height="1254"
